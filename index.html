@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PawQuest">
+  <meta name="theme-color" content="#f9e4ff">
+  <meta name="description" content="PawQuest - 귀여운 동물 키우기 & 모험 게임">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="shortcut icon" href="assets/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <title>PawQuest 🐾</title>
+</head>
+<body>
+
+<!-- Game Canvas -->
+<canvas id="gameCanvas" role="img" aria-label="PawQuest 게임 화면"></canvas>
+
+<!-- ── HUD (게임 중) ── -->
+<header id="hud" role="banner" aria-label="게임 정보" style="display:none;">
+  <div class="hud-pet">
+    <div class="pet-avatar" id="hudAvatar" aria-hidden="true">🐹</div>
+    <div class="pet-stats">
+      <div class="pet-name" id="hudName">하미</div>
+      <div class="stat-bar" role="progressbar" aria-label="HP" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+        <div class="fill" id="hpBar"></div>
+      </div>
+      <div class="stat-bar" role="progressbar" aria-label="경험치" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="fill" id="xpBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-center">
+    <div class="hud-score" id="hudScore" aria-live="polite" aria-atomic="true">000000</div>
+    <div class="hud-level" id="hudLevel">LV.1</div>
+  </div>
+
+  <div class="hud-coins" aria-live="polite">
+    <span aria-hidden="true">🪙</span>
+    <span id="hudCoins">0</span>
+  </div>
+</header>
+
+<!-- ── TITLE SCREEN ── -->
+<main class="screen" id="titleScreen" role="main">
+  <!-- Decorative blobs -->
+  <div class="blob blob--1" aria-hidden="true"></div>
+  <div class="blob blob--2" aria-hidden="true"></div>
+  <div class="blob blob--3" aria-hidden="true"></div>
+  <div class="blob blob--4" aria-hidden="true"></div>
+
+  <!-- Logo -->
+  <div class="game-logo" role="heading" aria-level="1">
+    <span class="logo-paw" aria-hidden="true">🐾</span>
+    <span class="logo-text">PawQuest</span>
+    <p class="logo-sub">귀여운 동물과 함께하는 모험</p>
+  </div>
+
+  <!-- Pet Selection -->
+  <section class="pet-select" aria-label="동물 선택">
+    <p class="pet-select__title">어떤 친구와 모험할까요?</p>
+    <div class="pet-select__grid" role="radiogroup" aria-label="동물 선택">
+
+      <div class="pet-card selected" data-pet="hamster"
+           role="radio" aria-checked="true" tabindex="0"
+           onclick="selectPet(this)" onkeydown="if(event.key==='Enter'||event.key===' ')selectPet(this)">
+        <span class="pet-card__emoji" aria-hidden="true">🐹</span>
+        <span class="pet-card__name">하미</span>
+        <span class="pet-card__type">밸런스</span>
+      </div>
+
+      <div class="pet-card" data-pet="cat"
+           role="radio" aria-checked="false" tabindex="0"
+           onclick="selectPet(this)" onkeydown="if(event.key==='Enter'||event.key===' ')selectPet(this)">
+        <span class="pet-card__emoji" aria-hidden="true">🐱</span>
+        <span class="pet-card__name">냥이</span>
+        <span class="pet-card__type">스피드</span>
+      </div>
+
+      <div class="pet-card" data-pet="bunny"
+           role="radio" aria-checked="false" tabindex="0"
+           onclick="selectPet(this)" onkeydown="if(event.key==='Enter'||event.key===' ')selectPet(this)">
+        <span class="pet-card__emoji" aria-hidden="true">🐰</span>
+        <span class="pet-card__name">토리</span>
+        <span class="pet-card__type">점프</span>
+      </div>
+
+      <div class="pet-card" data-pet="dog"
+           role="radio" aria-checked="false" tabindex="0"
+           onclick="selectPet(this)" onkeydown="if(event.key==='Enter'||event.key===' ')selectPet(this)">
+        <span class="pet-card__emoji" aria-hidden="true">🐶</span>
+        <span class="pet-card__name">멍이</span>
+        <span class="pet-card__type">탱커</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div class="btn-group">
+    <button class="btn btn--primary" onclick="startGame()" aria-label="모험 시작">
+      모험 시작! 🗺️
+    </button>
+    <button class="btn btn--secondary" onclick="showShop()" aria-label="상점 열기">
+      🏪 상점
+    </button>
+  </div>
+</main>
+
+<!-- ── GAME OVER SCREEN ── -->
+<section class="screen hidden" id="gameoverScreen" aria-label="게임 결과" aria-live="assertive">
+  <article class="result-card">
+    <span class="result-pet" id="resultPet" aria-hidden="true">🐹</span>
+    <h2 class="result-title" id="resultTitle">클리어!</h2>
+
+    <div class="result-stats" role="list">
+      <div class="stat" role="listitem">
+        <span class="stat__value" id="rScore">000000</span>
+        <span class="stat__label">점수</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="stat__value" id="rCoins">0</span>
+        <span class="stat__label">코인</span>
+      </div>
+      <div class="stat" role="listitem">
+        <span class="stat__value" id="rBest">0</span>
+        <span class="stat__label">최고</span>
+      </div>
+    </div>
+
+    <div id="bestBadge" class="best-badge hidden" aria-live="polite">
+      🏆 신기록!
+    </div>
+  </article>
+
+  <div class="btn-group">
+    <button class="btn btn--primary" onclick="startGame()" aria-label="다시 도전">
+      다시 도전! 🔄
+    </button>
+    <button class="btn btn--secondary" onclick="showTitle()" aria-label="홈으로">
+      홈으로 🏠
+    </button>
+  </div>
+</section>
+
+<!-- ── SHOP SCREEN ── -->
+<section class="screen hidden" id="shopScreen" aria-label="상점">
+  <header class="shop-header">
+    <h2 class="shop-header__title">🏪 모험 상점</h2>
+    <div class="shop-header__coins" aria-live="polite">
+      <span aria-hidden="true">🪙</span>
+      <span id="shopCoins">0</span>
+    </div>
+  </header>
+
+  <div class="shop-grid" id="shopGrid" role="list" aria-label="구매 가능 아이템">
+    <!-- Populated by JS -->
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn--secondary" onclick="showTitle()" aria-label="뒤로 가기">
+      ← 뒤로
+    </button>
+  </div>
+</section>
+
+<!-- ── POWER BAR (인게임 파워업 표시) ── -->
+<aside id="powerBar" aria-label="활성 파워업" aria-live="polite"></aside>
+
+<!-- ── TOAST ── -->
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ── MOBILE HINT ── -->
+<p id="mobileHint" aria-hidden="true">탭: 점프 · 스와이프↓: 슬라이드</p>
+
+<script src="js/game.js"></script>
+</body>
+</html>

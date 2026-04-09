@@ -1,0 +1,1606 @@
+// ═══════════════════════════════════════════════════════════
+// PawQuest SCSS Design System
+// Architecture: 7-1 pattern (tokens → base → components → screens)
+// ═══════════════════════════════════════════════════════════
+@use 'sass:color';
+@use 'sass:math';
+
+// ── 1. TOKENS ──────────────────────────────────────────────
+$font-display : 'Baloo 2', cursive;
+$font-body    : 'Nunito', sans-serif;
+
+// Palette
+$cream    : #fff8f0;
+$cream-d  : #ffeedd;
+$pink     : #ffb7d5;
+$pink-d   : #ff6aad;
+$pink-dd  : #e0458f;
+$lav      : #d4c8ff;
+$lav-d    : #9b84ff;
+$lav-dd   : #6c4fff;
+$mint     : #b8f0df;
+$mint-d   : #5dd4a8;
+$mint-dd  : #2daa80;
+$yellow   : #ffe080;
+$yellow-d : #ffca28;
+$orange   : #ffb347;
+$teal     : #80e8f0;
+$rose     : #ff8fa3;
+
+$text     : #2d1f3e;
+$text-m   : #5a4570;
+$text-l   : #9480b0;
+$white    : #ffffff;
+
+// Pre-computed darken values (avoid deprecated darken())
+$orange-dark   : color.adjust($orange,  $lightness: -15%);
+$lav-d-dark    : color.adjust($lav-d,   $lightness: -18%);
+$pink-dd-dark  : color.adjust($pink-dd, $lightness: -12%);
+$mint-dd-dark  : color.adjust($mint-dd, $lightness: -10%);
+$orange-dark2  : color.adjust($orange,  $lightness: -18%);
+
+// Shadows
+$shadow-xs : 0 1px 3px rgba(80,40,120,.10);
+$shadow-sm : 0 2px 8px rgba(80,40,120,.14);
+$shadow-md : 0 4px 18px rgba(80,40,120,.18);
+$shadow-lg : 0 8px 36px rgba(80,40,120,.20);
+$shadow-xl : 0 16px 64px rgba(80,40,120,.22);
+
+// Spacing
+$s1: 4px;  $s2: 8px;  $s3: 12px;  $s4: 16px;
+$s5: 20px; $s6: 24px; $s7: 32px;  $s8: 48px;
+
+// Radius
+$r-sm : 10px;
+$r-md : 18px;
+$r-lg : 28px;
+$r-xl : 40px;
+$r-full: 9999px;
+
+// Transitions
+$t-fast   : 0.12s ease;
+$t-base   : 0.22s ease;
+$t-spring : 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+$t-smooth : 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+// ── 2. MIXINS ──────────────────────────────────────────────
+@mixin flex-center { display: flex; align-items: center; justify-content: center; }
+@mixin flex-col    { display: flex; flex-direction: column; }
+@mixin abs-fill    { position: absolute; inset: 0; }
+@mixin fixed-fill  { position: fixed;    inset: 0; }
+
+@mixin glass($opacity: 0.82, $blur: 8px, $border-color: rgba(255,255,255,0.5)) {
+  background: rgba(255, 248, 240, $opacity);
+  backdrop-filter: blur($blur) saturate(1.4);
+  -webkit-backdrop-filter: blur($blur) saturate(1.4);
+  border: 1.5px solid $border-color;
+}
+
+@mixin card($bg: rgba(255,255,255,0.88)) {
+  background: $bg;
+  border-radius: $r-lg;
+  box-shadow: $shadow-md;
+  border: 1.5px solid rgba(255,255,255,0.7);
+}
+
+@mixin btn-base {
+  font-family: $font-display;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  border-radius: $r-full;
+  transition: transform $t-fast, box-shadow $t-fast, filter $t-fast;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+
+  &:active { transform: scale(0.95) translateY(1px); filter: brightness(0.94); }
+  &:disabled, &.disabled { opacity: 0.4; pointer-events: none; }
+}
+
+@mixin stat-bar-fill($color-from, $color-to) {
+  background: linear-gradient(90deg, $color-from, $color-to);
+  box-shadow: 0 0 6px rgba(color.mix($color-from, $color-to, 50%), 0.5);
+}
+
+// Responsive font size
+@mixin fluid-type($min, $max) {
+  font-size: clamp(#{$min}, 4vw, #{$max});
+}
+
+// Keyframe mixin
+@mixin animation($name, $duration: 1s, $timing: ease, $iteration: infinite, $delay: 0s) {
+  animation: $name $duration $timing $iteration $delay both;
+}
+
+// ── 3. KEYFRAMES ───────────────────────────────────────────
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-6px) rotate(1deg); }
+  66%       { transform: translateY(-3px) rotate(-1deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: $shadow-md; }
+  50%       { box-shadow: 0 0 0 6px rgba(155,132,255,0.2), $shadow-lg; }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.7); opacity: 0; }
+  60%  { transform: scale(1.1); }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  0%,100%{ transform: translateX(0); }
+  20%    { transform: translateX(-6px); }
+  40%    { transform: translateX(6px); }
+  60%    { transform: translateX(-4px); }
+  80%    { transform: translateX(4px); }
+}
+
+@keyframes heartbeat {
+  0%,100%{ transform: scale(1); }
+  14%    { transform: scale(1.15); }
+  28%    { transform: scale(1); }
+  42%    { transform: scale(1.1); }
+  70%    { transform: scale(1); }
+}
+
+@keyframes bounce-in {
+  0%   { transform: translateY(-32px) scale(0.8); opacity: 0; }
+  60%  { transform: translateY(6px)  scale(1.05); }
+  80%  { transform: translateY(-3px) scale(0.98); }
+  100% { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+
+@keyframes title-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes bg-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 60px 60px; }
+}
+
+@keyframes sparkle {
+  0%,100%{ opacity:0; transform:scale(0) rotate(0deg); }
+  50%    { opacity:1; transform:scale(1) rotate(180deg); }
+}
+
+// ── 4. RESET & BASE ────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream   : #{$cream};
+  --pink-d  : #{$pink-d};
+  --lav-d   : #{$lav-d};
+  --lav-dd  : #{$lav-dd};
+  --mint-d  : #{$mint-d};
+  --text    : #{$text};
+  --text-l  : #{$text-l};
+  --shadow  : #{$shadow-md};
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: $cream;
+  font-family: $font-body;
+  color: $text;
+  touch-action: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas#gameCanvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+// ── 5. LAYOUT SCAFFOLDING ──────────────────────────────────
+.screen {
+  @include fixed-fill;
+  @include flex-col;
+  align-items: center;
+  justify-content: center;
+  padding: $s6 $s4;
+  z-index: 100;
+  pointer-events: all;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &.hidden { display: none !important; }
+}
+
+// ── 6. HUD ─────────────────────────────────────────────────
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  pointer-events: none;
+
+  @include glass(0.90, 10px, rgba($pink, 0.4));
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 2px solid rgba($pink, 0.6);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $s2 $s4;
+  gap: $s3;
+
+  .hud-pet {
+    display: flex;
+    align-items: center;
+    gap: $s2;
+    flex: 0 0 auto;
+  }
+
+  .pet-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $lav, $pink);
+    @include flex-center;
+    font-size: 24px;
+    box-shadow: $shadow-sm, 0 0 0 2.5px $white;
+    flex-shrink: 0;
+    @include animation(heartbeat, 2.4s, ease);
+  }
+
+  .pet-stats {
+    @include flex-col;
+    gap: 3px;
+
+    .pet-name {
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      color: $text;
+    }
+  }
+
+  .stat-bar {
+    width: 76px;
+    height: 6px;
+    background: rgba($text, 0.08);
+    border-radius: $r-full;
+    overflow: hidden;
+    position: relative;
+
+    .fill {
+      height: 100%;
+      border-radius: $r-full;
+      transition: width 0.4s $t-smooth;
+    }
+  }
+
+  #hpBar  { @include stat-bar-fill($pink-d, $pink); width: 100%; }
+  #xpBar  { @include stat-bar-fill($lav-dd, $lav-d); width: 0%; }
+
+  .hud-center {
+    @include flex-col;
+    align-items: center;
+    flex: 1;
+  }
+
+  .hud-score {
+    font-family: $font-display;
+    font-weight: 800;
+    @include fluid-type(18px, 26px);
+    color: $lav-dd;
+    line-height: 1;
+    text-shadow: 0 1px 0 rgba($lav-dd, 0.3);
+  }
+
+  .hud-level {
+    font-size: 10px;
+    font-weight: 700;
+    color: $text-l;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .hud-coins {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 16px;
+    color: $orange-dark;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+}
+
+// ── 7. TITLE SCREEN ────────────────────────────────────────
+#titleScreen {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 20%, rgba($pink, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 70% at 80% 80%, rgba($lav, 0.45) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba($mint, 0.25) 0%, transparent 60%),
+    $cream;
+
+  &::before {
+    content: '';
+    @include abs-fill;
+    background-image:
+      radial-gradient(circle, rgba($pink-d, 0.15) 1.5px, transparent 1.5px),
+      radial-gradient(circle, rgba($lav-d, 0.12) 1.5px, transparent 1.5px);
+    background-size: 32px 32px, 48px 48px;
+    background-position: 0 0, 16px 16px;
+    @include animation(bg-drift, 8s, linear);
+    pointer-events: none;
+  }
+
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0.55;
+    pointer-events: none;
+
+    &--1 { width: 320px; height: 320px; background: $pink;   top: -80px;    left: -80px;  @include animation(floatSlow, 7s,  ease-in-out); }
+    &--2 { width: 260px; height: 260px; background: $lav;    bottom: -60px; right: -60px; @include animation(floatSlow, 9s,  ease-in-out, infinite, -3s); }
+    &--3 { width: 200px; height: 200px; background: $mint;   bottom: 40px;  left: -30px;  @include animation(floatSlow, 11s, ease-in-out, infinite, -5s); }
+    &--4 { width: 180px; height: 180px; background: $yellow; top: 40px;     right: -20px; @include animation(floatSlow, 6s,  ease-in-out, infinite, -2s); }
+  }
+}
+
+.game-logo {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-bottom: $s3;
+  @include animation(slide-up, 0.6s, $t-spring, 1);
+
+  .logo-paw {
+    font-size: clamp(48px, 14vw, 88px);
+    display: block;
+    @include animation(float, 3s, ease-in-out);
+    filter: drop-shadow(0 8px 16px rgba($lav-dd, 0.35));
+  }
+
+  .logo-text {
+    font-family: $font-display;
+    font-weight: 800;
+    @include fluid-type(42px, 76px);
+    line-height: 1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, $lav-dd 0%, $pink-dd 35%, $lav-d 65%, $mint-dd 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    @include animation(title-shimmer, 3s, linear);
+    filter: drop-shadow(0 4px 8px rgba($lav-dd, 0.25));
+  }
+
+  .logo-sub {
+    font-size: clamp(12px, 2.5vw, 15px);
+    font-weight: 600;
+    color: $text-l;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: $s1;
+  }
+}
+
+.pet-select {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
+  @include animation(slide-up, 0.7s, $t-spring, 1, 0.1s);
+
+  &__title {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 16px;
+    color: $text-m;
+    text-align: center;
+    margin-bottom: $s3;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $s2;
+    margin-bottom: $s5;
+
+    @media (max-width: 380px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+.pet-card {
+  @include card(rgba(255,255,255,0.80));
+  padding: $s3 $s2;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  transition: transform $t-spring, border-color $t-base, box-shadow $t-base, background $t-base;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $s1;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { transform: scale(0.93); }
+
+  &.selected {
+    border-color: $lav-d;
+    background: rgba($lav, 0.2);
+    box-shadow: $shadow-md, 0 0 0 3px rgba($lav-d, 0.2);
+    .pet-card__emoji { transform: scale(1.15); }
+  }
+
+  &__emoji {
+    font-size: clamp(28px, 8vw, 40px);
+    line-height: 1;
+    transition: transform $t-spring;
+  }
+
+  &__name {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 13px;
+    color: $text;
+  }
+
+  &__type {
+    font-size: 10px;
+    font-weight: 600;
+    color: $text-l;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    background: rgba($lav, 0.3);
+    border-radius: $r-full;
+  }
+
+  &[data-pet="hamster"] { &.selected { border-color: $orange;  background: rgba($yellow, 0.15); } }
+  &[data-pet="cat"]     { &.selected { border-color: $lav-d;   background: rgba($lav,   0.18); } }
+  &[data-pet="bunny"]   { &.selected { border-color: $pink-d;  background: rgba($pink,  0.18); } }
+  &[data-pet="dog"]     { &.selected { border-color: $mint-d;  background: rgba($mint,  0.18); } }
+}
+
+// ── 8. BUTTONS ─────────────────────────────────────────────
+.btn {
+  @include btn-base;
+  font-size: clamp(14px, 3.5vw, 17px);
+  padding: 14px 40px;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, $lav-d 0%, $pink-d 100%);
+  color: $white;
+  box-shadow: 0 4px 0 $lav-d-dark, $shadow-md;
+  &:active { box-shadow: 0 1px 0 $lav-d-dark, $shadow-sm; }
+}
+
+.btn--secondary {
+  background: rgba($white, 0.75);
+  color: $text-m;
+  border: 2px solid rgba($lav, 0.5);
+  box-shadow: $shadow-sm;
+  font-size: clamp(12px, 3vw, 15px);
+  padding: 10px 28px;
+  &:hover { background: $white; }
+}
+
+.btn--danger {
+  background: linear-gradient(135deg, $rose 0%, $pink-dd 100%);
+  color: $white;
+  box-shadow: 0 4px 0 $pink-dd-dark, $shadow-md;
+}
+
+.btn--mint {
+  background: linear-gradient(135deg, $mint-d 0%, $mint-dd 100%);
+  color: $white;
+  box-shadow: 0 4px 0 $mint-dd-dark, $shadow-md;
+}
+
+.btn-group {
+  @include flex-col;
+  align-items: center;
+  gap: $s2;
+  position: relative;
+  z-index: 1;
+  @include animation(slide-up, 0.8s, $t-spring, 1, 0.2s);
+}
+
+// ── 9. GAMEOVER SCREEN ─────────────────────────────────────
+#gameoverScreen {
+  background: rgba($cream, 0.94);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.result-card {
+  @include card;
+  padding: $s7 $s7;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: $s5;
+  @include animation(bounce-in, 0.7s, $t-spring, 1);
+
+  .result-pet {
+    font-size: 68px;
+    display: block;
+    margin-bottom: $s2;
+    @include animation(heartbeat, 1.5s, ease-in-out);
+  }
+
+  .result-title {
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(22px, 6vw, 32px);
+    margin-bottom: $s5;
+
+    &--win  { color: $mint-dd;  text-shadow: 0 2px 8px rgba($mint-dd,  0.3); }
+    &--lose { color: $pink-dd;  text-shadow: 0 2px 8px rgba($pink-dd,  0.3); }
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: $s6;
+
+    .stat {
+      @include flex-col;
+      align-items: center;
+      gap: $s1;
+
+      &__value {
+        font-family: $font-display;
+        font-weight: 900;
+        font-size: clamp(24px, 6vw, 36px);
+        color: $lav-dd;
+        line-height: 1;
+      }
+
+      &__label {
+        font-size: 10px;
+        font-weight: 700;
+        color: $text-l;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+    }
+  }
+
+  .best-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: $s3;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, $yellow, $orange);
+    border-radius: $r-full;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 12px;
+    color: $white;
+    box-shadow: $shadow-sm;
+    @include animation(pop-in, 0.5s, $t-spring, 1, 0.4s);
+  }
+}
+
+// ── 10. SHOP SCREEN ────────────────────────────────────────
+#shopScreen {
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 30%, rgba($yellow, 0.3), transparent),
+    radial-gradient(ellipse 60% 60% at 70% 70%, rgba($mint,   0.25), transparent),
+    $cream;
+
+  .shop-header {
+    @include flex-col;
+    align-items: center;
+    gap: $s1;
+    margin-bottom: $s5;
+    @include animation(slide-up, 0.5s, $t-spring, 1);
+
+    &__title {
+      font-family: $font-display;
+      font-weight: 800;
+      font-size: clamp(26px, 7vw, 36px);
+      color: $orange-dark2;
+    }
+
+    &__coins {
+      @include flex-center;
+      gap: $s1;
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 20px;
+      color: $orange-dark;
+      @include card(rgba(255,255,255,0.9));
+      padding: $s2 $s4;
+    }
+  }
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $s3;
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: $s5;
+  @include animation(slide-up, 0.6s, $t-spring, 1, 0.1s);
+}
+
+.shop-item {
+  @include card(rgba(255,255,255,0.85));
+  padding: $s4 $s3;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  transition: transform $t-spring, box-shadow $t-base, border-color $t-base;
+  @include flex-col;
+  align-items: center;
+  gap: $s1;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+
+  &:not(.disabled):active { transform: scale(0.94); }
+  &:not(.disabled):hover  { border-color: rgba($yellow-d, 0.6); box-shadow: $shadow-lg; }
+  &.disabled              { opacity: 0.4; cursor: not-allowed; }
+
+  &__icon  { font-size: 34px; line-height: 1; }
+  &__name  { font-family: $font-display; font-weight: 700; font-size: 14px; color: $text; }
+  &__desc  { font-size: 11px; color: $text-l; font-weight: 600; line-height: 1.3; }
+  &__cost  {
+    font-family: $font-display; font-weight: 700; font-size: 15px;
+    color: $orange-dark; padding: 3px 10px;
+    background: rgba($yellow, 0.3); border-radius: $r-full; margin-top: $s1;
+  }
+
+  &:not(.disabled) {
+    position: relative; overflow: hidden;
+    &::after {
+      content: '✨'; position: absolute; top: $s2; right: $s2;
+      font-size: 12px; opacity: 0; transition: opacity $t-base;
+    }
+    &:hover::after { opacity: 1; }
+  }
+}
+
+// ── 11. POWER BAR ──────────────────────────────────────────
+#powerBar {
+  position: fixed; bottom: 44px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; gap: $s2;
+  z-index: 20; pointer-events: none;
+}
+
+.pow-chip {
+  @include glass(0.88, 8px, rgba(255,255,255,0.6));
+  border-radius: $r-full;
+  padding: 5px 13px;
+  font-size: 12px; font-weight: 700;
+  color: $text; box-shadow: $shadow-sm;
+  display: flex; align-items: center; gap: 5px;
+  @include animation(pop-in, 0.3s, $t-spring, 1);
+
+  &--star   { border-color: rgba($yellow-d, 0.5); color: $orange-dark; }
+  &--magnet { border-color: rgba($lav-d,    0.5); color: $lav-dd; }
+  &--slow   { border-color: rgba($mint-d,   0.5); color: $mint-dd; }
+}
+
+// ── 12. TOAST ──────────────────────────────────────────────
+#toast {
+  position: fixed; bottom: 80px; left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  opacity: 0; pointer-events: none; z-index: 200;
+  white-space: nowrap;
+  @include glass(0.92, 10px, rgba(255,255,255,0.6));
+  border-radius: $r-full;
+  padding: $s2 $s5;
+  font-family: $font-display; font-weight: 700; font-size: 15px;
+  color: $text; box-shadow: $shadow-lg;
+  transition: transform 0.35s $t-spring, opacity 0.35s ease;
+
+  &.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+// ── 13. MOBILE HINT ────────────────────────────────────────
+#mobileHint {
+  position: fixed; bottom: $s4; left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px; font-weight: 600;
+  color: $text-l; letter-spacing: 0.5px;
+  pointer-events: none; z-index: 10;
+  white-space: nowrap;
+}
+
+// ── 14. ACHIEVEMENT BADGE ──────────────────────────────────
+.achievement-popup {
+  position: fixed; top: 80px; right: $s4;
+  @include card(rgba(255,255,255,0.96));
+  padding: $s3 $s4;
+  display: flex; align-items: center; gap: $s3;
+  z-index: 150; max-width: 240px;
+  border-left: 4px solid $yellow-d;
+  @include animation(pop-in, 0.4s, $t-spring, 1);
+  pointer-events: none;
+
+  &__icon { font-size: 28px; }
+  &__text {
+    @include flex-col; gap: 2px;
+    strong { font-family: $font-display; font-weight: 700; font-size: 13px; color: $text; }
+    span   { font-size: 11px; color: $text-l; }
+  }
+}
+
+// ── 15. SCROLLBAR ──────────────────────────────────────────
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba($lav-d, 0.4); border-radius: $r-full; }
+
+
+// Palette
+$cream    : #fff8f0;
+$cream-d  : #ffeedd;
+$pink     : #ffb7d5;
+$pink-d   : #ff6aad;
+$pink-dd  : #e0458f;
+$lav      : #d4c8ff;
+$lav-d    : #9b84ff;
+$lav-dd   : #6c4fff;
+$mint     : #b8f0df;
+$mint-d   : #5dd4a8;
+$mint-dd  : #2daa80;
+$yellow   : #ffe080;
+$yellow-d : #ffca28;
+$orange   : #ffb347;
+$teal     : #80e8f0;
+$rose     : #ff8fa3;
+
+$text     : #2d1f3e;
+$text-m   : #5a4570;
+$text-l   : #9480b0;
+$white    : #ffffff;
+
+// Shadows
+$shadow-xs : 0 1px 3px rgba(80,40,120,.10);
+$shadow-sm : 0 2px 8px rgba(80,40,120,.14);
+$shadow-md : 0 4px 18px rgba(80,40,120,.18);
+$shadow-lg : 0 8px 36px rgba(80,40,120,.20);
+$shadow-xl : 0 16px 64px rgba(80,40,120,.22);
+
+// Spacing
+$s1: 4px;  $s2: 8px;  $s3: 12px;  $s4: 16px;
+$s5: 20px; $s6: 24px; $s7: 32px;  $s8: 48px;
+
+// Radius
+$r-sm : 10px;
+$r-md : 18px;
+$r-lg : 28px;
+$r-xl : 40px;
+$r-full: 9999px;
+
+// Transitions
+$t-fast   : 0.12s ease;
+$t-base   : 0.22s ease;
+$t-spring : 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+$t-smooth : 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+// ── 2. MIXINS ──────────────────────────────────────────────
+@mixin flex-center { display: flex; align-items: center; justify-content: center; }
+@mixin flex-col    { display: flex; flex-direction: column; }
+@mixin abs-fill    { position: absolute; inset: 0; }
+@mixin fixed-fill  { position: fixed;    inset: 0; }
+
+@mixin glass($opacity: 0.82, $blur: 8px, $border-color: rgba(255,255,255,0.5)) {
+  background: rgba(255, 248, 240, $opacity);
+  backdrop-filter: blur($blur) saturate(1.4);
+  -webkit-backdrop-filter: blur($blur) saturate(1.4);
+  border: 1.5px solid $border-color;
+}
+
+@mixin card($bg: rgba(255,255,255,0.88)) {
+  background: $bg;
+  border-radius: $r-lg;
+  box-shadow: $shadow-md;
+  border: 1.5px solid rgba(255,255,255,0.7);
+}
+
+@mixin btn-base {
+  font-family: $font-display;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  border-radius: $r-full;
+  transition: transform $t-fast, box-shadow $t-fast, filter $t-fast;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+
+  &:active { transform: scale(0.95) translateY(1px); filter: brightness(0.94); }
+  &:disabled, &.disabled { opacity: 0.4; pointer-events: none; }
+}
+
+@mixin stat-bar-fill($color-from, $color-to) {
+  background: linear-gradient(90deg, $color-from, $color-to);
+  box-shadow: 0 0 6px rgba(mix($color-from, $color-to, 50%), 0.5);
+}
+
+// Responsive font size
+@mixin fluid-type($min, $max) {
+  font-size: clamp(#{$min}, 4vw, #{$max});
+}
+
+// Keyframe mixin
+@mixin animation($name, $duration: 1s, $timing: ease, $iteration: infinite, $delay: 0s) {
+  animation: $name $duration $timing $iteration $delay both;
+}
+
+// ── 3. KEYFRAMES ───────────────────────────────────────────
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-6px) rotate(1deg); }
+  66%       { transform: translateY(-3px) rotate(-1deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: $shadow-md; }
+  50%       { box-shadow: 0 0 0 6px rgba(155,132,255,0.2), $shadow-lg; }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.7); opacity: 0; }
+  60%  { transform: scale(1.1); }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  0%,100%{ transform: translateX(0); }
+  20%    { transform: translateX(-6px); }
+  40%    { transform: translateX(6px); }
+  60%    { transform: translateX(-4px); }
+  80%    { transform: translateX(4px); }
+}
+
+@keyframes heartbeat {
+  0%,100%{ transform: scale(1); }
+  14%    { transform: scale(1.15); }
+  28%    { transform: scale(1); }
+  42%    { transform: scale(1.1); }
+  70%    { transform: scale(1); }
+}
+
+@keyframes bounce-in {
+  0%   { transform: translateY(-32px) scale(0.8); opacity: 0; }
+  60%  { transform: translateY(6px)  scale(1.05); }
+  80%  { transform: translateY(-3px) scale(0.98); }
+  100% { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+
+@keyframes title-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes toast-in {
+  from { transform: translateX(-50%) translateY(60px) scale(0.9); opacity: 0; }
+  to   { transform: translateX(-50%) translateY(0)    scale(1);   opacity: 1; }
+}
+
+@keyframes bg-drift {
+  from { background-position: 0 0; }
+  to   { background-position: 60px 60px; }
+}
+
+@keyframes sparkle {
+  0%,100%{ opacity:0; transform:scale(0) rotate(0deg); }
+  50%    { opacity:1; transform:scale(1) rotate(180deg); }
+}
+
+// ── 4. RESET & BASE ────────────────────────────────────────
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream   : #{$cream};
+  --pink-d  : #{$pink-d};
+  --lav-d   : #{$lav-d};
+  --lav-dd  : #{$lav-dd};
+  --mint-d  : #{$mint-d};
+  --text    : #{$text};
+  --text-l  : #{$text-l};
+  --shadow  : #{$shadow-md};
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: $cream;
+  font-family: $font-body;
+  color: $text;
+  touch-action: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas#gameCanvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+// ── 5. LAYOUT SCAFFOLDING ──────────────────────────────────
+.screen {
+  @include fixed-fill;
+  @include flex-col;
+  align-items: center;
+  justify-content: center;
+  padding: $s6 $s4;
+  z-index: 100;
+  pointer-events: all;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  &.hidden { display: none !important; }
+}
+
+// ── 6. HUD ─────────────────────────────────────────────────
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  pointer-events: none;
+
+  @include glass(0.90, 10px, rgba(255,183,213,0.4));
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 2px solid rgba($pink, 0.6);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $s2 $s4;
+  gap: $s3;
+
+  // Pet section
+  .hud-pet {
+    display: flex;
+    align-items: center;
+    gap: $s2;
+    flex: 0 0 auto;
+  }
+
+  .pet-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $lav, $pink);
+    @include flex-center;
+    font-size: 24px;
+    box-shadow: $shadow-sm, 0 0 0 2.5px $white;
+    flex-shrink: 0;
+    @include animation(heartbeat, 2.4s, ease);
+  }
+
+  .pet-stats {
+    @include flex-col;
+    gap: 3px;
+
+    .pet-name {
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      color: $text;
+    }
+  }
+
+  // Stat bars
+  .stat-bar {
+    width: 76px;
+    height: 6px;
+    background: rgba($text, 0.08);
+    border-radius: $r-full;
+    overflow: hidden;
+    position: relative;
+
+    .fill {
+      height: 100%;
+      border-radius: $r-full;
+      transition: width 0.4s $t-smooth;
+    }
+  }
+
+  #hpBar-wrap .fill { @include stat-bar-fill($pink-d, $pink); }
+  #xpBar { @include stat-bar-fill($lav-dd, $lav-d); width: 0%; }
+
+  // Center score
+  .hud-center {
+    @include flex-col;
+    align-items: center;
+    flex: 1;
+  }
+
+  .hud-score {
+    font-family: $font-display;
+    font-weight: 800;
+    @include fluid-type(18px, 26px);
+    color: $lav-dd;
+    line-height: 1;
+    text-shadow: 0 1px 0 rgba($lav-dd, 0.3);
+  }
+
+  .hud-level {
+    font-size: 10px;
+    font-weight: 700;
+    color: $text-l;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  // Coins
+  .hud-coins {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 16px;
+    color: darken($orange, 15%);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+}
+
+// ── 7. TITLE SCREEN ────────────────────────────────────────
+#titleScreen {
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 20%, rgba($pink, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 70% at 80% 80%, rgba($lav, 0.45) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba($mint, 0.25) 0%, transparent 60%),
+    $cream;
+
+  // Animated polka dots
+  &::before {
+    content: '';
+    @include abs-fill;
+    background-image:
+      radial-gradient(circle, rgba($pink-d, 0.15) 1.5px, transparent 1.5px),
+      radial-gradient(circle, rgba($lav-d, 0.12) 1.5px, transparent 1.5px);
+    background-size: 32px 32px, 48px 48px;
+    background-position: 0 0, 16px 16px;
+    @include animation(bg-drift, 8s, linear);
+    pointer-events: none;
+  }
+
+  // Floating decorative blobs
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0.55;
+    pointer-events: none;
+
+    &--1 { width: 320px; height: 320px; background: $pink;    top: -80px;  left: -80px;  @include animation(floatSlow, 7s, ease-in-out); }
+    &--2 { width: 260px; height: 260px; background: $lav;     bottom: -60px; right: -60px; @include animation(floatSlow, 9s, ease-in-out, infinite, -3s); }
+    &--3 { width: 200px; height: 200px; background: $mint;    bottom: 40px; left: -30px;  @include animation(floatSlow, 11s, ease-in-out, infinite, -5s); }
+    &--4 { width: 180px; height: 180px; background: $yellow;  top: 40px;   right: -20px; @include animation(floatSlow, 6s, ease-in-out, infinite, -2s); }
+  }
+}
+
+.game-logo {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin-bottom: $s3;
+  @include animation(slide-up, 0.6s, $t-spring, 1);
+
+  .logo-paw {
+    font-size: clamp(48px, 14vw, 88px);
+    display: block;
+    @include animation(float, 3s, ease-in-out);
+    filter: drop-shadow(0 8px 16px rgba($lav-dd, 0.35));
+  }
+
+  .logo-text {
+    font-family: $font-display;
+    font-weight: 800;
+    @include fluid-type(42px, 76px);
+    line-height: 1;
+    letter-spacing: -1px;
+    background: linear-gradient(
+      135deg,
+      $lav-dd 0%,
+      $pink-dd 35%,
+      $lav-d  65%,
+      $mint-dd 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    @include animation(title-shimmer, 3s, linear);
+    filter: drop-shadow(0 4px 8px rgba($lav-dd, 0.25));
+  }
+
+  .logo-sub {
+    font-size: clamp(12px, 2.5vw, 15px);
+    font-weight: 600;
+    color: $text-l;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: $s1;
+  }
+}
+
+// Pet selection grid
+.pet-select {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
+  @include animation(slide-up, 0.7s, $t-spring, 1, 0.1s);
+
+  &__title {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 16px;
+    color: $text-m;
+    text-align: center;
+    margin-bottom: $s3;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: $s2;
+    margin-bottom: $s5;
+
+    @media (max-width: 380px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+.pet-card {
+  @include card(rgba(255,255,255,0.80));
+  padding: $s3 $s2;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  transition:
+    transform $t-spring,
+    border-color $t-base,
+    box-shadow $t-base,
+    background $t-base;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $s1;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active { transform: scale(0.93); }
+
+  &.selected {
+    border-color: $lav-d;
+    background: rgba($lav, 0.2);
+    box-shadow: $shadow-md, 0 0 0 3px rgba($lav-d, 0.2);
+
+    .pet-card__emoji { transform: scale(1.15); }
+  }
+
+  &__emoji {
+    font-size: clamp(28px, 8vw, 40px);
+    line-height: 1;
+    transition: transform $t-spring;
+  }
+
+  &__name {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 13px;
+    color: $text;
+  }
+
+  &__type {
+    font-size: 10px;
+    font-weight: 600;
+    color: $text-l;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    background: rgba($lav, 0.3);
+    border-radius: $r-full;
+  }
+
+  // Per-pet accent colors
+  &[data-pet="hamster"] { &.selected { border-color: $orange; background: rgba($yellow, 0.15); } }
+  &[data-pet="cat"]     { &.selected { border-color: $lav-d;  background: rgba($lav,   0.18); } }
+  &[data-pet="bunny"]   { &.selected { border-color: $pink-d; background: rgba($pink,   0.18); } }
+  &[data-pet="dog"]     { &.selected { border-color: $mint-d; background: rgba($mint,   0.18); } }
+}
+
+// ── 8. BUTTONS ─────────────────────────────────────────────
+.btn {
+  @include btn-base;
+  font-size: clamp(14px, 3.5vw, 17px);
+  padding: 14px 40px;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, $lav-d 0%, $pink-d 100%);
+  color: $white;
+  box-shadow: 0 4px 0 darken($lav-d, 18%), $shadow-md;
+
+  &:active { box-shadow: 0 1px 0 darken($lav-d, 18%), $shadow-sm; }
+}
+
+.btn--secondary {
+  background: rgba($white, 0.75);
+  color: $text-m;
+  border: 2px solid rgba($lav, 0.5);
+  box-shadow: $shadow-sm;
+  font-size: clamp(12px, 3vw, 15px);
+  padding: 10px 28px;
+
+  &:hover { background: $white; }
+}
+
+.btn--danger {
+  background: linear-gradient(135deg, $rose 0%, $pink-dd 100%);
+  color: $white;
+  box-shadow: 0 4px 0 darken($pink-dd, 12%), $shadow-md;
+}
+
+.btn--mint {
+  background: linear-gradient(135deg, $mint-d 0%, $mint-dd 100%);
+  color: $white;
+  box-shadow: 0 4px 0 darken($mint-dd, 10%), $shadow-md;
+}
+
+.btn-group {
+  @include flex-col;
+  align-items: center;
+  gap: $s2;
+  position: relative;
+  z-index: 1;
+  @include animation(slide-up, 0.8s, $t-spring, 1, 0.2s);
+}
+
+// ── 9. GAMEOVER SCREEN ─────────────────────────────────────
+#gameoverScreen {
+  @include glass(0.94, 14px);
+  background: rgba($cream, 0.94);
+}
+
+.result-card {
+  @include card;
+  padding: $s7 $s7;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: $s5;
+  @include animation(bounce-in, 0.7s, $t-spring, 1);
+
+  .result-pet {
+    font-size: 68px;
+    display: block;
+    margin-bottom: $s2;
+    @include animation(heartbeat, 1.5s, ease-in-out);
+  }
+
+  .result-title {
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(22px, 6vw, 32px);
+    margin-bottom: $s5;
+
+    &--win  { color: $mint-dd; text-shadow: 0 2px 8px rgba($mint-dd, 0.3); }
+    &--lose { color: $pink-dd; text-shadow: 0 2px 8px rgba($pink-dd, 0.3); }
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: $s6;
+
+    .stat {
+      @include flex-col;
+      align-items: center;
+      gap: $s1;
+
+      &__value {
+        font-family: $font-display;
+        font-weight: 900;
+        font-size: clamp(24px, 6vw, 36px);
+        color: $lav-dd;
+        line-height: 1;
+      }
+
+      &__label {
+        font-size: 10px;
+        font-weight: 700;
+        color: $text-l;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+    }
+  }
+
+  // New best badge
+  .best-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: $s3;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, $yellow, $orange);
+    border-radius: $r-full;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 12px;
+    color: $white;
+    box-shadow: $shadow-sm;
+    @include animation(pop-in, 0.5s, $t-spring, 1, 0.4s);
+  }
+}
+
+// ── 10. SHOP SCREEN ────────────────────────────────────────
+#shopScreen {
+  background:
+    radial-gradient(ellipse 70% 50% at 30% 30%, rgba($yellow, 0.3), transparent),
+    radial-gradient(ellipse 60% 60% at 70% 70%, rgba($mint,   0.25), transparent),
+    $cream;
+
+  .shop-header {
+    @include flex-col;
+    align-items: center;
+    gap: $s1;
+    margin-bottom: $s5;
+    @include animation(slide-up, 0.5s, $t-spring, 1);
+
+    &__title {
+      font-family: $font-display;
+      font-weight: 800;
+      font-size: clamp(26px, 7vw, 36px);
+      color: darken($orange, 18%);
+    }
+
+    &__coins {
+      @include flex-center;
+      gap: $s1;
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 20px;
+      color: darken($orange, 15%);
+      @include card(rgba(255,255,255,0.9));
+      padding: $s2 $s4;
+    }
+  }
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $s3;
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: $s5;
+  @include animation(slide-up, 0.6s, $t-spring, 1, 0.1s);
+}
+
+.shop-item {
+  @include card(rgba(255,255,255,0.85));
+  padding: $s4 $s3;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  transition: transform $t-spring, box-shadow $t-base, border-color $t-base;
+  @include flex-col;
+  align-items: center;
+  gap: $s1;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+
+  &:not(.disabled):active { transform: scale(0.94); }
+
+  &:not(.disabled):hover {
+    border-color: rgba($yellow-d, 0.6);
+    box-shadow: $shadow-lg;
+  }
+
+  &.disabled { opacity: 0.4; cursor: not-allowed; }
+
+  &__icon { font-size: 34px; line-height: 1; }
+
+  &__name {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 14px;
+    color: $text;
+  }
+
+  &__desc {
+    font-size: 11px;
+    color: $text-l;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  &__cost {
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 15px;
+    color: darken($orange, 15%);
+    padding: 3px 10px;
+    background: rgba($yellow, 0.3);
+    border-radius: $r-full;
+    margin-top: $s1;
+  }
+
+  // Hover sparkle
+  &:not(.disabled) { position: relative; overflow: hidden;
+    &::after {
+      content: '✨';
+      position: absolute;
+      top: $s2; right: $s2;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity $t-base;
+    }
+    &:hover::after { opacity: 1; }
+  }
+}
+
+// ── 11. POWER BAR ──────────────────────────────────────────
+#powerBar {
+  position: fixed;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: $s2;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.pow-chip {
+  @include glass(0.88, 8px, rgba(255,255,255,0.6));
+  border-radius: $r-full;
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  color: $text;
+  box-shadow: $shadow-sm;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  @include animation(pop-in, 0.3s, $t-spring, 1);
+
+  &--star   { border-color: rgba($yellow-d, 0.5); color: darken($orange, 10%); }
+  &--magnet { border-color: rgba($lav-d,    0.5); color: $lav-dd; }
+  &--slow   { border-color: rgba($mint-d,   0.5); color: $mint-dd; }
+}
+
+// ── 12. TOAST ──────────────────────────────────────────────
+#toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+
+  // Use glass
+  @include glass(0.92, 10px, rgba(255,255,255,0.6));
+  border-radius: $r-full;
+  padding: $s2 $s5;
+  font-family: $font-display;
+  font-weight: 700;
+  font-size: 15px;
+  color: $text;
+  box-shadow: $shadow-lg;
+
+  transition:
+    transform 0.35s $t-spring,
+    opacity   0.35s ease;
+
+  &.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+}
+
+// ── 13. MOBILE HINT ────────────────────────────────────────
+#mobileHint {
+  position: fixed;
+  bottom: $s4;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: $text-l;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+// ── 14. ACHIEVEMENT BADGE ──────────────────────────────────
+.achievement-popup {
+  position: fixed;
+  top: 80px;
+  right: $s4;
+  @include card(rgba(255,255,255,0.96));
+  padding: $s3 $s4;
+  display: flex;
+  align-items: center;
+  gap: $s3;
+  z-index: 150;
+  max-width: 240px;
+  border-left: 4px solid $yellow-d;
+  @include animation(pop-in, 0.4s, $t-spring, 1);
+  pointer-events: none;
+
+  &__icon { font-size: 28px; }
+
+  &__text {
+    @include flex-col;
+    gap: 2px;
+
+    strong {
+      font-family: $font-display;
+      font-weight: 700;
+      font-size: 13px;
+      color: $text;
+    }
+
+    span {
+      font-size: 11px;
+      color: $text-l;
+    }
+  }
+}
+
+// ── 15. SCROLLBAR ──────────────────────────────────────────
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba($lav-d, 0.4); border-radius: $r-full; }
